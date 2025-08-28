@@ -70,11 +70,12 @@ dev_dependencies:
   flutter_native_splash: ^2.3.7
   build_runner: ^2.4.6
 
-flutter_icons:
+flutter_launcher_icons:           # CHANGE THIS LINE
   android: "launcher_icon"
   ios: true
   image_path: "assets/icons/app_icon.png"
   min_sdk_android: 21
+  remove_alpha_ios: true
 
 # Flutter configuration
 flutter:
