@@ -69,7 +69,13 @@ dev_dependencies:
   flutter_launcher_icons: ^0.13.1
   flutter_native_splash: ^2.3.7
   build_runner: ^2.4.6
-  
+
+flutter_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/icons/app_icon.png"
+  min_sdk_android: 21
+
 # Flutter configuration
 flutter:
   uses-material-design: true
@@ -77,6 +83,7 @@ flutter:
   # Assets
   assets:
     - assets/images/
+    - assets/icons/
   
   # Fonts
   # You can add custom fonts later by uncommenting and configuring this section
@@ -88,25 +95,6 @@ flutter:
   #       - asset: assets/fonts/YourFont-Bold.ttf
   #         weight: 700
 
-# Flutter launcher icons configuration
-flutter_icons:
-  android: "launcher_icon"
-  ios: true
-  image_path: "assets/icons/app_icon.png"
-  min_sdk_android: 21
-  remove_alpha_ios: true
-  web:
-    generate: true
-    image_path: "assets/icons/app_icon_web.png"
-  windows:
-    generate: true
-    image_path: "assets/icons/app_icon_windows.png"
-  macos:
-    generate: true
-    image_path: "assets/icons/app_icon_macos.png"
-  linux:
-    generate: true
-    image_path: "assets/icons/app_icon_linux.png"
 
 # Flutter native splash configuration
 flutter_native_splash:
