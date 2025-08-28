@@ -155,26 +155,7 @@ class _HabitsPageState extends State<HabitsPage> {
             ),
           ),
         ),
-        // Account menu
-        PopupMenuButton<String>(
-          icon: const Icon(Icons.account_circle, color: AppColors.textPrimary),
-          onSelected: (value) async {
-            if (value == 'signout') {
-              await _authController.signOut();
-              Get.offAllNamed(AppRoutes.signIn);
-            }
-          },
-          itemBuilder: (context) => [
-            const PopupMenuItem(
-              value: 'signout',
-              child: Text('Sign out'),
-            ),
-          ],
-        ),
-        IconButton(
-          icon: const Icon(Icons.settings, color: AppColors.textPrimary),
-                        onPressed: () => Get.to(() => SettingsPage()),
-        ),
+  // (profile and settings icons removed)
       ],
     );
   }
