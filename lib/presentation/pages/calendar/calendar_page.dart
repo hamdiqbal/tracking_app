@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:table_calendar/table_calendar.dart';
-import '../../../core/constants/colors.dart';
-import '../../../core/constants/text_styles.dart';
-import '../../../data/models/habit_model.dart';
-import '../../../logic/controllers/habit_controller.dart';
+import 'package:habit_tracking/core/constants/colors.dart';
+import 'package:habit_tracking/core/constants/text_styles.dart';
+import 'package:habit_tracking/logic/controllers/habit_controller.dart';
+import 'package:habit_tracking/data/models/habit_model.dart';
+import 'package:habit_tracking/widgets/shimmer_loading.dart';
+import 'package:intl/intl.dart';
 import '../../../logic/controllers/app_controller.dart';
 
 class CalendarPage extends StatelessWidget {
@@ -112,8 +114,16 @@ class CalendarPage extends StatelessWidget {
 
   Widget _buildHabitsForSelectedDay() {
     return Obx(() {
-      if (_habitController.isLoading.value) {
-        return const Center(child: CircularProgressIndicator());
+      if (_habitController.isLoading.value && !_habitController.hasLoadedOnce.value) {
+        return Column(
+          children: List.generate(
+            3,
+            (index) => ShimmerLoading(
+              isLoading: true,
+              child: const CalendarShimmerItem(),
+            ),
+          ),
+        );
       }
 
       final habits = _habitController.habits;

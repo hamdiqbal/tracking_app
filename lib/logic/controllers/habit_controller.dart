@@ -19,6 +19,7 @@ class HabitController extends GetxController {
   
   final RxList<Habit> habits = <Habit>[].obs;
   final RxBool isLoading = false.obs;
+  final RxBool hasLoadedOnce = false.obs;
   final Rx<Habit?> selectedHabit = Rx<Habit?>(null);
   final Rx<DateTime> selectedDate = DateTime.now().obs;
   final RxMap<String, List<HabitProgress>> habitProgressMap = <String, List<HabitProgress>>{}.obs;
@@ -82,9 +83,13 @@ class HabitController extends GetxController {
   // Load all habits
   Future<void> loadHabits() async {
     try {
-      isLoading.value = true;
+      // Only show shimmer on first load
+      if (!hasLoadedOnce.value) {
+        isLoading.value = true;
+      }
       final result = await _firebaseService.getAllHabits();
       habits.assignAll(result);
+      hasLoadedOnce.value = true;
     } catch (e) {
       showTopSnack('Error', 'Failed to load habits: ${e.toString()}', type: SnackType.error);
     } finally {

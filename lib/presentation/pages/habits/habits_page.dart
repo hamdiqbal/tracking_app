@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../core/constants/colors.dart';
-import '../../../core/constants/text_styles.dart';
-import '../../../core/constants/habit_categories.dart';
-import '../../../core/routes/app_routes.dart';
-import '../../../data/models/habit_model.dart';
-import '../../../logic/controllers/habit_controller.dart';
+import 'package:habit_tracking/core/constants/colors.dart';
+import 'package:habit_tracking/core/constants/text_styles.dart';
+import 'package:habit_tracking/logic/controllers/habit_controller.dart';
+import 'package:habit_tracking/data/models/habit_model.dart';
+import 'package:habit_tracking/core/routes/app_routes.dart';
+import 'package:habit_tracking/presentation/widgets/app_snackbar.dart';
+import 'package:habit_tracking/core/services/notification_service.dart';
+import 'package:habit_tracking/widgets/shimmer_loading.dart';
+import 'package:intl/intl.dart';
 import '../../../logic/controllers/app_controller.dart';
 import '../../../logic/controllers/auth_controller.dart';
 import 'widgets/habit_card.dart';
@@ -169,8 +172,17 @@ class _HabitsPageState extends State<HabitsPage> {
 
   Widget _buildHabitsList() {
     return Obx(() {
-      if (_habitController.isLoading.value) {
-        return const Expanded(child: Center(child: CircularProgressIndicator()));
+      if (_habitController.isLoading.value && !_habitController.hasLoadedOnce.value) {
+        return Expanded(
+          child: ListView.builder(
+            padding: const EdgeInsets.all(16),
+            itemCount: 3,
+            itemBuilder: (context, index) => ShimmerLoading(
+              isLoading: true,
+              child: const HabitShimmerCard(),
+            ),
+          ),
+        );
       }
 
       if (_habitController.activeHabits.isEmpty) {
