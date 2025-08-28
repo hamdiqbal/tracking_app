@@ -83,7 +83,7 @@ class _SignUpPageState extends State<SignUpPage> {
                 const SizedBox(height: 12),
                 TextButton(
                   onPressed: () => Get.offNamed(AppRoutes.signIn),
-                  child: const Text('Already have an account? Sign in'),
+                  child: const Text('Already have an account? Sign in', style: TextStyle(color: AppColors.textPrimary)),
                 ),
               ],
             ),
@@ -105,8 +105,10 @@ class _SignUpPageState extends State<SignUpPage> {
       validator: validator,
       obscureText: obscure,
       keyboardType: keyboardType,
+      style: const TextStyle(color: AppColors.textPrimary),
       decoration: InputDecoration(
         hintText: hint,
+        hintStyle: const TextStyle(color: AppColors.textSecondary),
         filled: true,
         fillColor: AppColors.surface,
         border: OutlineInputBorder(

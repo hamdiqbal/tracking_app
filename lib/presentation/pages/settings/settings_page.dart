@@ -84,7 +84,8 @@ class SettingsPage extends StatelessWidget {
           ),
           const SizedBox(height: 32),
           _buildLogoutButton(),
-          const SizedBox(height: 16),
+          // increased bottom spacing after logout button
+          const SizedBox(height: 32),
         ],
       ),
     );

@@ -75,7 +75,7 @@ class _SignInPageState extends State<SignInPage> {
                 const SizedBox(height: 12),
                 TextButton(
                   onPressed: () => Get.toNamed(AppRoutes.signUp),
-                  child: const Text('Create an account'),
+                  child: const Text('Create an account', style: TextStyle(color: AppColors.textPrimary)),
                 ),
               ],
             ),
@@ -97,8 +97,10 @@ class _SignInPageState extends State<SignInPage> {
       validator: validator,
       obscureText: obscure,
       keyboardType: keyboardType,
+      style: const TextStyle(color: AppColors.textPrimary),
       decoration: InputDecoration(
         hintText: hint,
+        hintStyle: const TextStyle(color: AppColors.textSecondary),
         filled: true,
         fillColor: AppColors.surface,
         border: OutlineInputBorder(
