@@ -106,7 +106,7 @@ class MyApp extends StatelessWidget {
       ),
       themeMode: appController.isDarkMode.value ? ThemeMode.dark : ThemeMode.light,
       initialBinding: AppBindings(),
-      initialRoute: AppRoutes.splash,
+      initialRoute: AppRoutes.signIn,
       getPages: AppRoutes.routes,
     );
   }

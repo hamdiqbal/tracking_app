@@ -123,15 +123,32 @@ class HabitController extends GetxController {
 
   // Delete a habit
   Future<bool> deleteHabit(String id) async {
+    // Optimistic UI update: remove locally first to avoid list reload/flicker
+    final removedIndex = habits.indexWhere((h) => h.id == id);
+    Habit? removed;
+    if (removedIndex != -1) {
+      removed = habits[removedIndex];
+      habits.removeAt(removedIndex);
+    }
+
     try {
-      // Move habit to waste (soft-delete) instead of adding it to history
+      // Soft-delete in backend
       final ok = await _firebaseService.moveHabitToWaste(id);
       if (ok) {
-        await loadHabits();
-        await _loadHistoryAndPrune();
+        // Refresh history silently in background (no UI blocking)
+        unawaited(_loadHistoryAndPrune());
+        return true;
       }
-      return ok;
+      // Backend failed: restore UI state
+      if (removed != null) {
+        habits.insert(removedIndex.clamp(0, habits.length), removed);
+      }
+      return false;
     } catch (e) {
+      // Error: restore UI and report
+      if (removed != null) {
+        habits.insert(removedIndex.clamp(0, habits.length), removed);
+      }
       showTopSnack('Error', 'Failed to delete habit: ${e.toString()}', type: SnackType.error);
       return false;
     }

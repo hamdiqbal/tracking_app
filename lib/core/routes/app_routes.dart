@@ -1,5 +1,4 @@
 import 'package:get/get.dart';
-import '../../presentation/pages/splash/splash_page.dart';
 import '../../presentation/pages/habits/habits_page.dart';
 import '../../presentation/pages/habits/add_habit_page.dart';
 import '../../presentation/pages/calendar/calendar_page.dart';
@@ -8,7 +7,6 @@ import '../../presentation/pages/auth/sign_in_page.dart';
 import '../../presentation/pages/auth/sign_up_page.dart';
 
 class AppRoutes {
-  static const String splash = '/';
   static const String home = '/home';
   static const String addHabit = '/add-habit';
   static const String calendar = '/calendar';
@@ -17,10 +15,6 @@ class AppRoutes {
   static const String signUp = '/sign-up';
   
   static final routes = [
-    GetPage(
-      name: splash,
-      page: () => SplashPage(),
-    ),
     GetPage(
       name: home,
       page: () => HabitsPage(),
