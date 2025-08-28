@@ -224,6 +224,68 @@ class HabitController extends GetxController {
     }
   }
 
+  // Get conflicting frequencies for a category
+  List<String> getConflictingFrequencies(String category) {
+    final activeHabitsInCategory = activeHabits.where((habit) => 
+      habit.category.toLowerCase() == category.toLowerCase()).toList();
+    
+    if (activeHabitsInCategory.isEmpty) return [];
+    
+    List<String> conflicts = [];
+    
+    for (final habit in activeHabitsInCategory) {
+      final frequency = habit.frequency?.toLowerCase() ?? '';
+      
+      switch (frequency) {
+        case 'daily':
+          // Daily conflicts with everything
+          conflicts.addAll(['Daily', 'Weekly', 'Weekdays', 'Weekends']);
+          break;
+        case 'weekly':
+          // Weekly conflicts with everything
+          conflicts.addAll(['Daily', 'Weekly', 'Weekdays', 'Weekends']);
+          break;
+        case 'weekdays':
+          // Weekdays conflicts with Daily, Weekly, and Weekdays
+          conflicts.addAll(['Daily', 'Weekly', 'Weekdays']);
+          break;
+        case 'weekends':
+          // Weekends conflicts with Daily, Weekly, and Weekends
+          conflicts.addAll(['Daily', 'Weekly', 'Weekends']);
+          break;
+      }
+    }
+    
+    return conflicts.toSet().toList(); // Remove duplicates
+  }
+
+  // Get available frequencies for a category (non-conflicting ones)
+  List<String> getAvailableFrequencies(String category) {
+    final activeHabitsInCategory = activeHabits.where((habit) => 
+      habit.category.toLowerCase() == category.toLowerCase()).toList();
+    
+    if (activeHabitsInCategory.isEmpty) {
+      return ['Daily', 'Weekly', 'Weekdays', 'Weekends'];
+    }
+    
+    final allFrequencies = ['Daily', 'Weekly', 'Weekdays', 'Weekends'];
+    final conflicts = getConflictingFrequencies(category);
+    
+    // Special case: if only weekdays exists, allow weekends
+    final hasWeekdays = activeHabitsInCategory.any((h) => h.frequency?.toLowerCase() == 'weekdays');
+    final hasWeekends = activeHabitsInCategory.any((h) => h.frequency?.toLowerCase() == 'weekends');
+    
+    if (hasWeekdays && !hasWeekends) {
+      return ['Weekends'];
+    }
+    
+    if (hasWeekends && !hasWeekdays) {
+      return ['Weekdays'];
+    }
+    
+    return allFrequencies.where((freq) => !conflicts.contains(freq)).toList();
+  }
+
   // Load progress for a habit (last 30 days)
   Future<void> loadHabitProgress(String habitId) async {
     try {

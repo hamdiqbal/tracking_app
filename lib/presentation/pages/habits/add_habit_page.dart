@@ -167,6 +167,12 @@ class _AddHabitPageState extends State<AddHabitPage> {
                       if (_selectedCategory != 'Reading') {
                         _readingInHours = true; // reset when leaving Reading
                       }
+                      
+                      // Reset frequency selection when category changes
+                      final availableFreqs = _habitController.getAvailableFrequencies(_selectedCategory);
+                      if (availableFreqs.isNotEmpty && !availableFreqs.contains(_selectedFrequency)) {
+                        _selectedFrequency = availableFreqs.first;
+                      }
                     });
                   },
                   selectedColor: AppColors.primary,
@@ -253,6 +259,8 @@ class _AddHabitPageState extends State<AddHabitPage> {
 
   // Tracking section wraps frequency selection
   Widget _buildTrackingSection() {
+    final availableFrequencies = _habitController.getAvailableFrequencies(_selectedCategory);
+    
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -263,28 +271,34 @@ class _AddHabitPageState extends State<AddHabitPage> {
         Row(
           children: _frequencies.map((frequency) {
             final isSelected = _selectedFrequency == frequency;
+            final isAvailable = availableFrequencies.contains(frequency);
+            
             return Expanded(
               child: Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: GestureDetector(
-                  onTap: () {
+                  onTap: isAvailable ? () {
                     setState(() {
                       _selectedFrequency = frequency;
                     });
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: isSelected ? AppColors.primary : AppColors.surface,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      frequency,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: isSelected ? Colors.white : AppColors.textPrimary,
-                        fontWeight: FontWeight.w500,
-                        fontSize: 11,
+                  } : null,
+                  child: Opacity(
+                    opacity: isAvailable ? 1.0 : 0.3,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: isSelected ? AppColors.primary : AppColors.surface,
+                        borderRadius: BorderRadius.circular(20),
+                        border: isAvailable ? null : Border.all(color: Colors.grey.shade400, width: 1),
+                      ),
+                      child: Text(
+                        frequency,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: isSelected ? Colors.white : (isAvailable ? AppColors.textPrimary : Colors.grey),
+                          fontWeight: FontWeight.w500,
+                          fontSize: 11,
+                        ),
                       ),
                     ),
                   ),
