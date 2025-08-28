@@ -97,6 +97,57 @@ class HabitController extends GetxController {
     }
   }
 
+  /// Delete all completed habits (shown in History page "Completed Habits" section)
+  Future<bool> deleteAllCompletedHabits() async {
+    // Snapshot of completed habits
+    final toDelete = List<Habit>.from(completedHabits);
+    if (toDelete.isEmpty) {
+      showTopSnack('Nothing to delete', 'No completed habits found', type: SnackType.warning);
+      return true;
+    }
+
+    // Optimistically remove them from the local list to update UI instantly
+    final backup = List<Habit>.from(habits);
+    habits.removeWhere((h) => toDelete.any((d) => d.id == h.id));
+
+    int success = 0;
+    final failed = <Habit>[];
+    try {
+      for (final h in toDelete) {
+        try {
+          final ok = await _firebaseService.moveHabitToWaste(h.id);
+          if (ok) {
+            success++;
+          } else {
+            failed.add(h);
+          }
+        } catch (_) {
+          failed.add(h);
+        }
+      }
+
+      // Restore any failures to the UI
+      if (failed.isNotEmpty) {
+        // Rebuild list: start from backup and remove only successfully deleted
+        final successIds = toDelete.where((h) => !failed.any((f) => f.id == h.id)).map((h) => h.id).toSet();
+        final restored = backup.where((h) => !successIds.contains(h.id)).toList();
+        habits.assignAll(restored);
+        showTopSnack('Partial delete', '${success} deleted, ${failed.length} failed', type: SnackType.warning);
+      } else {
+        showTopSnack('Success', 'Deleted $success completed habit(s)', type: SnackType.success);
+      }
+
+      // Refresh history silently (progress/history may change after deletes)
+      unawaited(_loadHistoryAndPrune());
+      return failed.isEmpty;
+    } catch (e) {
+      // On unexpected error, restore full backup
+      habits.assignAll(backup);
+      showTopSnack('Error', 'Failed to delete completed habits: ${e.toString()}', type: SnackType.error);
+      return false;
+    }
+  }
+
   // Create a new habit
   Future<bool> createHabit(Habit habit) async {
     try {

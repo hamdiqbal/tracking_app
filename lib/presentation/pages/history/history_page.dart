@@ -22,14 +22,14 @@ class HistoryPage extends StatelessWidget {
         centerTitle: true,
         actions: [
           IconButton(
-            tooltip: 'Delete all history',
+            tooltip: 'Delete completed habits',
             icon: const Icon(Icons.delete_forever, color: AppColors.textSecondary),
             onPressed: () async {
               final confirmed = await showDialog<bool>(
                 context: context,
                 builder: (ctx) => AlertDialog(
-                  title: const Text('Delete all history?'),
-                  content: const Text('This will permanently delete all history entries for the last 30 days. This action cannot be undone.'),
+                  title: const Text('Delete completed habits?'),
+                  content: const Text('This will move all completed habits to Waste and remove them from your list. This action cannot be undone.'),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.of(ctx).pop(false),
@@ -48,7 +48,7 @@ class HistoryPage extends StatelessWidget {
               );
 
               if (confirmed == true) {
-                await _habitController.deleteAllHistory();
+                await _habitController.deleteAllCompletedHabits();
               }
             },
           ),
