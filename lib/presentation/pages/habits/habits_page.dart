@@ -246,7 +246,8 @@ class _HabitsPageState extends State<HabitsPage> {
                     final bool isDisabled = !isActive;
                     return Dismissible(
                     key: Key('${title.toLowerCase().replaceAll(' ', '_')}_${habit.id}'),
-                    direction: isDisabled ? DismissDirection.none : DismissDirection.startToEnd,
+                    // Allow swipe-to-delete even when habit is faded/disabled
+                    direction: DismissDirection.horizontal,
                     background: Container(
                       decoration: BoxDecoration(
                         color: Colors.red.withOpacity(0.15),
@@ -259,6 +260,22 @@ class _HabitsPageState extends State<HabitsPage> {
                           Icon(Icons.delete, color: Colors.red),
                           SizedBox(width: 8),
                           Text('Delete', style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600)),
+                        ],
+                      ),
+                    ),
+                    secondaryBackground: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.red.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(32),
+                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      alignment: Alignment.centerRight,
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Text('Delete', style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600)),
+                          SizedBox(width: 8),
+                          Icon(Icons.delete, color: Colors.red),
                         ],
                       ),
                     ),
