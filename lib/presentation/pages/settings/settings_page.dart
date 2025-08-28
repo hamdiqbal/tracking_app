@@ -30,7 +30,7 @@ class SettingsPage extends StatelessWidget {
         centerTitle: true,
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
         children: [
           _buildSectionHeader('Appearance'),
           _buildThemeSwitch(),
