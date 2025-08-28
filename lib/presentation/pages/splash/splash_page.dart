@@ -18,6 +18,7 @@ class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateM
   late final AnimationController _controller;
   late final Animation<Offset> _slide;
   late final Animation<double> _fade;
+  late final DateTime _readyAt; // earliest time we allow navigation
 
   @override
   void initState() {
@@ -27,12 +28,13 @@ class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateM
         .animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
     _fade = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
     _controller.forward();
+    // Enforce a minimum splash visibility (matches the previous delay of 1200ms)
+    _readyAt = DateTime.now().add(const Duration(milliseconds: 1200));
     // 1) Listen for restored sessions (idTokenChanges fires after restoration)
     _authSub = FirebaseAuth.instance.idTokenChanges().listen((user) {
       if (!mounted || _navigated) return;
       if (user != null) {
-        _navigated = true;
-        Get.offAllNamed(AppRoutes.home);
+        _tryNavigate(AppRoutes.home);
       }
     });
 
@@ -41,14 +43,12 @@ class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateM
       if (!mounted || _navigated) return;
       final user = FirebaseAuth.instance.currentUser;
       if (user != null) {
-        _navigated = true;
-        Get.offAllNamed(AppRoutes.home);
+        _tryNavigate(AppRoutes.home);
       } else {
         // Give a small grace period for late restoration; then go to Sign In
         Future.delayed(const Duration(milliseconds: 600), () {
           if (!mounted || _navigated) return;
-          _navigated = true;
-          Get.offAllNamed(AppRoutes.signIn);
+          _tryNavigate(AppRoutes.signIn);
         });
       }
     });
@@ -59,6 +59,17 @@ class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateM
     _authSub?.cancel();
     _controller.dispose();
     super.dispose();
+  }
+
+  void _tryNavigate(String route) {
+    if (_navigated) return;
+    final remaining = _readyAt.difference(DateTime.now());
+    final wait = remaining.isNegative ? Duration.zero : remaining;
+    Future.delayed(wait, () {
+      if (!mounted || _navigated) return;
+      _navigated = true;
+      Get.offAllNamed(route);
+    });
   }
 
   @override
