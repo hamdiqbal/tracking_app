@@ -5,6 +5,7 @@ import '../../../core/constants/colors.dart';
 import '../../../core/constants/text_styles.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../logic/controllers/auth_controller.dart';
+import '../../../logic/controllers/app_controller.dart';
 import '../../widgets/app_snackbar.dart';
 
 class SignInPage extends StatefulWidget {
@@ -17,6 +18,7 @@ class _SignInPageState extends State<SignInPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _authController = Get.find<AuthController>();
+  final AppController _appController = Get.find();
   bool _loading = false;
 
   @override
@@ -112,8 +114,10 @@ class _SignInPageState extends State<SignInPage> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _loading = true);
     try {
-      await _authController.signIn(_emailController.text.trim(), _passwordController.text);
-      Get.offAllNamed(AppRoutes.home);
+  await _authController.signIn(_emailController.text.trim(), _passwordController.text);
+  // ensure app shows Habits tab on login
+  _appController.changeTab(0);
+  Get.offAllNamed(AppRoutes.home);
     } on FirebaseAuthException catch (e) {
       showTopSnack('Sign in failed', e.message ?? e.code, type: SnackType.error);
     } catch (e) {
