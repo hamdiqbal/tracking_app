@@ -7,6 +7,7 @@ import 'package:habit_tracking/data/models/habit_model.dart';
 import 'package:habit_tracking/core/services/notification_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../widgets/app_snackbar.dart';
+import 'package:habit_tracking/logic/controllers/app_controller.dart';
 
 class AddHabitPage extends StatefulWidget {
   @override
@@ -716,11 +717,15 @@ class _AddHabitPageState extends State<AddHabitPage> {
         );
         
         showTopSnack('Success', 'Habit added with reminder notifications!', type: SnackType.success);
+        // Switch to Habits tab
+        try { Get.find<AppController>().changeTab(0); } catch (_) {}
       } catch (e) {
         showTopSnack('Partial Success', 'Habit added but notification scheduling failed: $e', type: SnackType.warning);
+        try { Get.find<AppController>().changeTab(0); } catch (_) {}
       }
     } else {
       showTopSnack('Success', 'Habit added successfully!', type: SnackType.success);
+      try { Get.find<AppController>().changeTab(0); } catch (_) {}
     }
   }
 }
