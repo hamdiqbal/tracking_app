@@ -28,10 +28,28 @@ class HistoryPage extends StatelessWidget {
               final confirmed = await showDialog<bool>(
                 context: context,
                 builder: (ctx) => AlertDialog(
-                  title: const Text('Delete completed habits?'),
-                  content: const Text('This will move all completed habits to Waste and remove them from your list. This action cannot be undone.'),
+                  backgroundColor: AppColors.surface,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  title: const Text(
+                    'Delete completed habits?',
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  content: const Text(
+                    'This will move all completed habits to Waste and remove them from your list. This action cannot be undone.',
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 14,
+                    ),
+                  ),
                   actions: [
                     TextButton(
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.textSecondary,
+                      ),
                       onPressed: () => Navigator.of(ctx).pop(false),
                       child: const Text('Cancel'),
                     ),
@@ -39,6 +57,8 @@ class HistoryPage extends StatelessWidget {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        elevation: 0,
                       ),
                       onPressed: () => Navigator.of(ctx).pop(true),
                       child: const Text('Delete'),
