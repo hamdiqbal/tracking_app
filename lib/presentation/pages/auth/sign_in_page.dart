@@ -79,7 +79,10 @@ class _SignInPageState extends State<SignInPage> {
                           ),
                           const SizedBox(height: 24),
                           ElevatedButton(
-                            onPressed: _loading ? null : _signIn,
+                            onPressed: () {
+                              if (_loading) return; // keep button enabled but ignore taps
+                              _signIn();
+                            },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.primary,
                               foregroundColor: Colors.white,

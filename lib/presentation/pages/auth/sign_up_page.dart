@@ -88,7 +88,10 @@ class _SignUpPageState extends State<SignUpPage> {
                           ),
                           const SizedBox(height: 24),
                           ElevatedButton(
-                            onPressed: _loading ? null : _signUp,
+                            onPressed: () {
+                              if (_loading) return; // keep button enabled but ignore taps
+                              _signUp();
+                            },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.primary,
                               foregroundColor: Colors.white,
