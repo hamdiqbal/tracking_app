@@ -17,6 +17,7 @@ import '../settings/settings_page.dart';
 import 'add_habit_page.dart';
 import 'habit_progress_page.dart';
 import '../history/history_page.dart';
+import '../../widgets/custom_bottom_nav.dart';
 // import '../statistics/statistics_page.dart';
 
 class HabitsPage extends StatefulWidget {
@@ -120,7 +121,7 @@ class _HabitsPageState extends State<HabitsPage> {
           return SafeArea(
             bottom: false,
             child: Padding(
-              padding: const EdgeInsets.only(top: 8.0, bottom: 24.0),
+              padding: const EdgeInsets.only(top: 8.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -136,7 +137,7 @@ class _HabitsPageState extends State<HabitsPage> {
         case 2:
           return HistoryPage();
         case 3:
-                        return SettingsPage();
+          return SettingsPage();
         default:
           return Container();
       }
@@ -175,7 +176,8 @@ class _HabitsPageState extends State<HabitsPage> {
       if (_habitController.isLoading.value && !_habitController.hasLoadedOnce.value) {
         return Expanded(
           child: ListView.builder(
-            padding: const EdgeInsets.all(16),
+            physics: const ClampingScrollPhysics(),
+            padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(context).viewPadding.bottom + 96),
             itemCount: 3,
             itemBuilder: (context, index) => ShimmerLoading(
               isLoading: true,
@@ -303,6 +305,8 @@ class _HabitsPageState extends State<HabitsPage> {
 
       return Expanded(
         child: ListView(
+          physics: const ClampingScrollPhysics(),
+          padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewPadding.bottom + 96),
           children: [
             // Horizontal calendar at the top
             _buildHorizontalCalendar(),
@@ -316,37 +320,9 @@ class _HabitsPageState extends State<HabitsPage> {
   }
 
   Widget _buildBottomNavigationBar() {
-    return Obx(() => BottomNavigationBar(
+    return Obx(() => CustomBottomNav(
           currentIndex: _appController.currentTabIndex.value,
           onTap: (index) => _onTabTapped(index),
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: AppColors.background,
-          selectedItemColor: AppColors.primary,
-          unselectedItemColor: AppColors.textSecondary,
-          selectedLabelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-          unselectedLabelStyle: const TextStyle(fontSize: 12),
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.home_outlined),
-              activeIcon: Icon(Icons.home),
-              label: 'Home',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.add_circle_outline),
-              activeIcon: Icon(Icons.add_circle),
-              label: 'Add',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.history_outlined),
-              activeIcon: Icon(Icons.history),
-              label: 'History',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline),
-              activeIcon: Icon(Icons.person),
-              label: 'Profile',
-            ),
-          ],
         ));
   }
 
@@ -576,4 +552,5 @@ class _HabitsPageState extends State<HabitsPage> {
       await _habitController.markHabitAsCompleted(habit.id);
     }
   }
+
 }

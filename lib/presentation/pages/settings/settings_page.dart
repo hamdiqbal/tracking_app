@@ -30,7 +30,7 @@ class SettingsPage extends StatelessWidget {
         centerTitle: true,
       ),
       body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
+        padding: EdgeInsets.fromLTRB(8, 16, 8, MediaQuery.of(context).viewPadding.bottom + 112),
         physics: const ClampingScrollPhysics(),
         children: [
           _buildSectionHeader('Appearance'),
@@ -85,8 +85,6 @@ class SettingsPage extends StatelessWidget {
           ),
           const SizedBox(height: 32),
           _buildLogoutButton(),
-          // larger bottom spacing after logout button to avoid being cut off
-          const SizedBox(height: 80),
         ],
       ),
     );

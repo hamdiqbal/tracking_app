@@ -57,7 +57,10 @@ class HistoryPage extends StatelessWidget {
       body: Obx(() => RefreshIndicator(
             onRefresh: _habitController.refreshHistory,
             color: AppColors.primary,
-            child: _buildBody(context),
+            child: SafeArea(
+              bottom: false,
+              child: _buildBody(context),
+            ),
           )),
     );
   }
@@ -65,10 +68,11 @@ class HistoryPage extends StatelessWidget {
   Widget _buildBody(BuildContext context) {
     final completedHabits = _habitController.completedHabits;
     final entries = _habitController.historyEntries;
-    final bottomPad = MediaQuery.of(context).viewPadding.bottom + 80.0;
+    final bottomPad = MediaQuery.of(context).viewPadding.bottom + 16.0;
     
     if (completedHabits.isEmpty && entries.isEmpty) {
       return ListView(
+        physics: const ClampingScrollPhysics(),
         padding: EdgeInsets.only(bottom: bottomPad),
         children: const [
           SizedBox(height: 80),
@@ -83,6 +87,7 @@ class HistoryPage extends StatelessWidget {
     }
     
     return ListView(
+      physics: const ClampingScrollPhysics(),
       padding: EdgeInsets.fromLTRB(16, 16, 16, bottomPad),
       children: [
         // Completed Habits Section

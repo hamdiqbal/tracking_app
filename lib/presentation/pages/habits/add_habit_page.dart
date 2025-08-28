@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:math' as math;
 import 'package:get/get.dart';
 import 'package:habit_tracking/core/constants/colors.dart';
 import 'package:habit_tracking/logic/controllers/habit_controller.dart';
@@ -74,6 +75,7 @@ class _AddHabitPageState extends State<AddHabitPage> {
         ),
       ),
       body: SafeArea(
+        bottom: false,
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(
@@ -81,8 +83,11 @@ class _AddHabitPageState extends State<AddHabitPage> {
             physics: const ClampingScrollPhysics(),
             padding: EdgeInsets.only(
               top: 16,
-              // Add bottom inset to avoid overflow when keyboard is visible
-              bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+              // Ensure content isn't cut off by bottom nav; still respect keyboard inset when visible
+              bottom: math.max(
+                MediaQuery.of(context).viewInsets.bottom,
+                MediaQuery.of(context).viewPadding.bottom + 112,
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
