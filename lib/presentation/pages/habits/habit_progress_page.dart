@@ -40,51 +40,67 @@ class _HabitProgressPageState extends State<HabitProgressPage> {
   Widget build(BuildContext context) {
     final int progress = _percentFromAmount();
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
+    return WillPopScope(
+      onWillPop: () async {
+        // Close overlays if any, then pop the page in a single press
+        if (Get.isSnackbarOpen) Get.closeAllSnackbars();
+        if ((Get.isBottomSheetOpen ?? false)) Get.back();
+        if ((Get.isDialogOpen ?? false)) Get.back();
+        // Now pop the page
+        Get.back();
+        return false; // we handled the pop
+      },
+      child: Scaffold(
         backgroundColor: AppColors.background,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
-          onPressed: () => Get.back(),
-        ),
-        title: Text(
-          widget.habit.title,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
+        appBar: AppBar(
+          backgroundColor: AppColors.background,
+          elevation: 0,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+            onPressed: () {
+              if (Get.isSnackbarOpen) Get.closeAllSnackbars();
+              if ((Get.isBottomSheetOpen ?? false)) Get.back();
+              if ((Get.isDialogOpen ?? false)) Get.back();
+              Get.back();
+            },
           ),
+          title: Text(
+            widget.habit.title,
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          centerTitle: true,
         ),
-        centerTitle: true,
-      ),
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: Padding(
-                  padding: const EdgeInsets.all(24.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const SizedBox(height: 16),
-                      _buildCircularProgress(progress),
-                      const SizedBox(height: 24),
-                      _buildStats(),
-                      const SizedBox(height: 16),
-                      _buildAmountRow(),
-                      const SizedBox(height: 24),
-                      _buildActions(context),
-                    ],
+        body: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              return SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: Padding(
+                    padding: const EdgeInsets.all(24.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const SizedBox(height: 16),
+                        _buildCircularProgress(progress),
+                        const SizedBox(height: 24),
+                        _buildStats(),
+                        const SizedBox(height: 16),
+                        _buildAmountRow(),
+                        const SizedBox(height: 24),
+                        _buildActions(context),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
@@ -206,7 +222,7 @@ class _HabitProgressPageState extends State<HabitProgressPage> {
       children: [
         Expanded(
           child: OutlinedButton(
-            onPressed: () => Get.back(),
+            onPressed: () => Get.back(closeOverlays: true),
             style: OutlinedButton.styleFrom(
               side: const BorderSide(color: AppColors.primary),
               padding: const EdgeInsets.symmetric(vertical: 14),

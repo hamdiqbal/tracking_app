@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/routes/app_routes.dart';
 
@@ -12,7 +13,8 @@ class SplashPage extends StatefulWidget {
 }
 
 class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateMixin {
-  Timer? _timer;
+  bool _navigated = false;
+  StreamSubscription<User?>? _authSub;
   late final AnimationController _controller;
   late final Animation<Offset> _slide;
   late final Animation<double> _fade;
@@ -25,16 +27,36 @@ class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateM
         .animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
     _fade = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
     _controller.forward();
-    // Short delay, then navigate to Sign In
-    _timer = Timer(const Duration(milliseconds: 1200), () {
-      if (!mounted) return;
-      Get.offAllNamed(AppRoutes.signIn);
+    // 1) Listen for restored sessions (idTokenChanges fires after restoration)
+    _authSub = FirebaseAuth.instance.idTokenChanges().listen((user) {
+      if (!mounted || _navigated) return;
+      if (user != null) {
+        _navigated = true;
+        Get.offAllNamed(AppRoutes.home);
+      }
+    });
+
+    // 2) After a short splash delay, if not navigated yet, decide based on currentUser
+    Future.delayed(const Duration(milliseconds: 1200), () {
+      if (!mounted || _navigated) return;
+      final user = FirebaseAuth.instance.currentUser;
+      if (user != null) {
+        _navigated = true;
+        Get.offAllNamed(AppRoutes.home);
+      } else {
+        // Give a small grace period for late restoration; then go to Sign In
+        Future.delayed(const Duration(milliseconds: 600), () {
+          if (!mounted || _navigated) return;
+          _navigated = true;
+          Get.offAllNamed(AppRoutes.signIn);
+        });
+      }
     });
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _authSub?.cancel();
     _controller.dispose();
     super.dispose();
   }
