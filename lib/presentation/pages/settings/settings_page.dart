@@ -4,10 +4,13 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/text_styles.dart';
 import '../../../logic/controllers/app_controller.dart';
+import '../../../logic/controllers/auth_controller.dart';
+import '../../../core/routes/app_routes.dart';
 import '../../widgets/app_snackbar.dart';
 
 class SettingsPage extends StatelessWidget {
   final AppController _appController = Get.find();
+  final AuthController _authController = Get.find();
 
   @override
   Widget build(BuildContext context) {
@@ -238,10 +241,15 @@ class SettingsPage extends StatelessWidget {
       titlePadding: const EdgeInsets.only(top: 20, bottom: 10),
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       confirm: TextButton(
-        onPressed: () {
-          // TODO: Implement logout logic
+        onPressed: () async {
+          // perform sign out, then navigate to sign-in route
           Get.back();
-          Get.offAllNamed('/login');
+          try {
+            await _authController.signOut();
+            Get.offAllNamed(AppRoutes.signIn);
+          } catch (e) {
+            showTopSnack('Error', 'Logout failed: $e', type: SnackType.error);
+          }
         },
         child: const Text(
           'Log Out',

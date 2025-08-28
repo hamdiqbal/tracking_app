@@ -259,10 +259,13 @@ class _HabitsPageState extends State<HabitsPage> {
                     ),
                     onDismissed: (direction) async {
                       final removed = habit;
+                      // capture the messenger now to avoid using a possibly deactivated
+                      // BuildContext after awaiting async operations
+                      final messenger = ScaffoldMessenger.of(ctx);
                       final success = await _habitController.deleteHabit(habit.id);
-                      ScaffoldMessenger.of(ctx).clearSnackBars();
+                      messenger.clearSnackBars();
                       if (success) {
-                        ScaffoldMessenger.of(ctx).showSnackBar(
+                        messenger.showSnackBar(
                           SnackBar(
                             content: const Text('Habit deleted'),
                             action: SnackBarAction(
@@ -275,7 +278,7 @@ class _HabitsPageState extends State<HabitsPage> {
                         );
                       } else {
                         await _habitController.restoreHabit(removed);
-                        ScaffoldMessenger.of(ctx).showSnackBar(
+                        messenger.showSnackBar(
                           const SnackBar(content: Text('Failed to delete habit')),
                         );
                       }
