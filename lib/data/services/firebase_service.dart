@@ -21,6 +21,10 @@ class FirebaseService extends GetxService {
   CollectionReference get historyCollection =>
       _firestore.collection('users').doc(currentUserId).collection('history');
 
+  /// Waste (soft-deleted) habits collection
+  CollectionReference get wasteCollection =>
+      _firestore.collection('users').doc(currentUserId).collection('waste');
+
   // HABIT OPERATIONS
   
   /// Create a new habit
@@ -95,6 +99,36 @@ class FirebaseService extends GetxService {
       return true;
     } catch (e) {
       throw Exception('Failed to delete habit: $e');
+    }
+  }
+
+  /// Move a habit and its progress to waste (soft-delete)
+  Future<bool> moveHabitToWaste(String habitId) async {
+    try {
+      final habit = await getHabitById(habitId);
+      if (habit != null) {
+        final data = habit.toJson();
+        data['deletedAt'] = DateTime.now().toIso8601String();
+        // Save to waste with same doc id
+        await wasteCollection.doc(habitId).set(data);
+      }
+
+      // Delete original habit and its progress
+      final batch = _firestore.batch();
+      final habitDoc = habitsCollection.doc(habitId);
+      batch.delete(habitDoc);
+
+      final progressSnap = await progressCollection
+          .where('habitId', isEqualTo: habitId)
+          .get();
+      for (final doc in progressSnap.docs) {
+        batch.delete(doc.reference);
+      }
+
+      await batch.commit();
+      return true;
+    } catch (e) {
+      throw Exception('Failed to move habit to waste: $e');
     }
   }
 

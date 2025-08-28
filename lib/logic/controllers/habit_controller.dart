@@ -109,23 +109,10 @@ class HabitController extends GetxController {
   // Delete a habit
   Future<bool> deleteHabit(String id) async {
     try {
-      // Fetch habit to create history entry
-      final habit = await _firebaseService.getHabitById(id);
-      if (habit != null) {
-        final entry = HistoryEntry(
-          id: '${habit.id}_${DateTime.now().millisecondsSinceEpoch}',
-          habitId: habit.id,
-          title: habit.title,
-          category: habit.category,
-          startDate: habit.createdAt,
-          endDate: DateTime.now(),
-          userId: _firebaseService.currentUserId,
-        );
-        await _firebaseService.addHistoryEntry(entry);
-      }
-
-      final ok = await _firebaseService.deleteHabit(id);
+      // Move habit to waste (soft-delete) instead of adding it to history
+      final ok = await _firebaseService.moveHabitToWaste(id);
       if (ok) {
+        await loadHabits();
         await _loadHistoryAndPrune();
       }
       return ok;
