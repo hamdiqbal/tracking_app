@@ -272,8 +272,6 @@ class _AddHabitPageState extends State<AddHabitPage> {
       children: [
         const Text('Tracking', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
         const SizedBox(height: 12),
-        const Text('Frequency', style: TextStyle(color: AppColors.textPrimary, fontSize: 14)),
-        const SizedBox(height: 12),
         Row(
           children: _frequencies.map((frequency) {
             final isSelected = _selectedFrequency == frequency;
