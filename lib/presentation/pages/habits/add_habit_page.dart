@@ -29,6 +29,7 @@ class _AddHabitPageState extends State<AddHabitPage> {
   int _target = 7;
   String _selectedCategory = 'Running';
   bool _readingInHours = true;
+  bool _isSaving = false;
   
   // Time range selection
   String _selectedTimeRange = 'Anytime';
@@ -118,7 +119,10 @@ class _AddHabitPageState extends State<AddHabitPage> {
                         SizedBox(
                           width: double.infinity,
                           child: ElevatedButton(
-                            onPressed: _saveHabit,
+                            onPressed: () {
+                              if (_isSaving) return;
+                              _onConfirmPressed();
+                            },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.primary,
                               foregroundColor: Colors.white,
@@ -127,10 +131,19 @@ class _AddHabitPageState extends State<AddHabitPage> {
                                 borderRadius: BorderRadius.circular(28),
                               ),
                             ),
-                            child: const Text(
-                              'Confirm Habit',
-                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                            ),
+                            child: _isSaving
+                                ? const SizedBox(
+                                    height: 22,
+                                    width: 22,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2.4,
+                                    ),
+                                  )
+                                : const Text(
+                                    'Confirm Habit',
+                                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                                  ),
                           ),
                         ),
                       ],
@@ -546,6 +559,18 @@ class _AddHabitPageState extends State<AddHabitPage> {
     );
   }
 
+  Future<void> _onConfirmPressed() async {
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+    try {
+      // brief UX feedback before saving
+      await Future.delayed(const Duration(seconds: 1));
+      await _saveHabit();
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
   Future<void> _selectTime() async {
     final TimeOfDay? picked = await showTimePicker(
       context: context,
@@ -681,7 +706,7 @@ class _AddHabitPageState extends State<AddHabitPage> {
     );
   }
 
-  void _saveHabit() async {
+  Future<void> _saveHabit() async {
     if (!_formKey.currentState!.validate()) return;
     final String resolvedTitle = _selectedCategory == 'Custom'
         ? _customCategoryController.text.trim()
