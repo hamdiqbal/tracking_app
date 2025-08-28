@@ -5,9 +5,11 @@ import '../../presentation/pages/calendar/calendar_page.dart';
 import '../../presentation/pages/settings/settings_page.dart';
 import '../../presentation/pages/auth/sign_in_page.dart';
 import '../../presentation/pages/auth/sign_up_page.dart';
+import '../../presentation/pages/splash/splash_page.dart';
 
 class AppRoutes {
   static const String home = '/home';
+  static const String splash = '/splash';
   static const String addHabit = '/add-habit';
   static const String calendar = '/calendar';
   static const String settings = '/settings';
@@ -15,6 +17,10 @@ class AppRoutes {
   static const String signUp = '/sign-up';
   
   static final routes = [
+    GetPage(
+      name: splash,
+      page: () => const SplashPage(),
+    ),
     GetPage(
       name: home,
       page: () => HabitsPage(),
