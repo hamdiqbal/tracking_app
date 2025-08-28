@@ -67,10 +67,8 @@ class _AddHabitPageState extends State<AddHabitPage> {
       appBar: AppBar(
         backgroundColor: AppColors.background,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.close, color: AppColors.textPrimary),
-          onPressed: () => Get.back(),
-        ),
+        automaticallyImplyLeading: false,
+        centerTitle: true,
         title: const Text(
           'Add New Habit',
           style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
@@ -561,6 +559,17 @@ class _AddHabitPageState extends State<AddHabitPage> {
 
   Future<void> _onConfirmPressed() async {
     if (_isSaving) return;
+    // Validate frequency availability before proceeding
+    final availableFrequencies = _habitController.getAvailableFrequencies(_selectedCategory);
+    if (!availableFrequencies.contains(_selectedFrequency)) {
+      showTopSnack(
+        'Invalid frequency',
+        'The selected frequency ($_selectedFrequency) is not available for this habit.',
+        type: SnackType.error,
+      );
+      return;
+    }
+
     setState(() => _isSaving = true);
     try {
       // brief UX feedback before saving
