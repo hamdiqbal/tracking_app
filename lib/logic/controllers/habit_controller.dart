@@ -41,6 +41,54 @@ class HabitController extends GetxController {
     });
   }
 
+  /// Delete all active (non-archived, non-completed) habits at once
+  Future<bool> deleteAllActiveHabits() async {
+    final toDelete = List<Habit>.from(activeHabits);
+    if (toDelete.isEmpty) {
+      showTopSnack('Nothing to delete', 'No active habits found', type: SnackType.warning);
+      return true;
+    }
+
+    // Optimistic UI: remove all active habits locally first
+    final backup = List<Habit>.from(habits);
+    habits.removeWhere((h) => toDelete.any((d) => d.id == h.id));
+
+    int success = 0;
+    final failed = <Habit>[];
+    try {
+      for (final h in toDelete) {
+        try {
+          final ok = await _firebaseService.moveHabitToWaste(h.id);
+          if (ok) {
+            success++;
+          } else {
+            failed.add(h);
+          }
+        } catch (_) {
+          failed.add(h);
+        }
+      }
+
+      if (failed.isNotEmpty) {
+        // Restore failed ones
+        final successIds = toDelete.where((h) => !failed.any((f) => f.id == h.id)).map((h) => h.id).toSet();
+        final restored = backup.where((h) => !successIds.contains(h.id)).toList();
+        habits.assignAll(restored);
+        showTopSnack('Partial delete', '$success deleted, ${failed.length} failed', type: SnackType.warning);
+      } else {
+        showTopSnack('Success', 'Deleted $success active habit(s)', type: SnackType.success);
+      }
+
+      // Refresh history silently 
+      unawaited(_loadHistoryAndPrune());
+      return failed.isEmpty;
+    } catch (e) {
+      habits.assignAll(backup);
+      showTopSnack('Error', 'Failed to delete active habits: ${e.toString()}', type: SnackType.error);
+      return false;
+    }
+  }
+
   void _setupHabitsListener() {
     // Cancel previous subscription if any
     _habitsSub?.cancel();
@@ -216,7 +264,7 @@ class HabitController extends GetxController {
   }
 
   // Toggle habit completion for a specific date
-  Future<bool> toggleHabitCompletion(String habitId, DateTime date) async {
+  Future<bool> toggleHabitCompletion(String habitId, DateTime date, {bool silent = false}) async {
     try {
       final isCompleted = await _firebaseService.isHabitCompletedOnDate(habitId, date);
       final success = await _firebaseService.recordHabitProgress(habitId, date, !isCompleted);
@@ -226,7 +274,7 @@ class HabitController extends GetxController {
         await loadHabitStats(habitId);
         
         // Check if habit should be auto-completed after progress update
-        await _checkAndAutoCompleteHabit(habitId);
+        await _checkAndAutoCompleteHabit(habitId, silent: silent);
       }
       
       return success;
@@ -237,12 +285,14 @@ class HabitController extends GetxController {
   }
 
   // Check if habit has reached 100% progress and auto-complete it
-  Future<void> _checkAndAutoCompleteHabit(String habitId) async {
+  Future<void> _checkAndAutoCompleteHabit(String habitId, {bool silent = false}) async {
     try {
       final habit = habits.firstWhereOrNull((h) => h.id == habitId);
       if (habit != null && habit.progress >= 100 && !habit.isCompleted) {
-        await markHabitAsCompleted(habitId);
-        showTopSnack('Congratulations!', '${habit.title} completed! Moved to history.', type: SnackType.success);
+        await markHabitAsCompleted(habitId, silent: silent);
+        if (!silent) {
+          showTopSnack('Congratulations!', '${habit.title} completed! Moved to history.', type: SnackType.success);
+        }
       }
     } catch (e) {
       // Silent fail for auto-completion check
@@ -250,7 +300,7 @@ class HabitController extends GetxController {
   }
 
   // Mark habit as fully completed (moves to history)
-  Future<bool> markHabitAsCompleted(String habitId) async {
+  Future<bool> markHabitAsCompleted(String habitId, {bool silent = false}) async {
     try {
       final habit = habits.firstWhereOrNull((h) => h.id == habitId);
       if (habit == null) return false;
@@ -263,7 +313,9 @@ class HabitController extends GetxController {
       final success = await _firebaseService.updateHabit(completedHabit);
       if (success) {
         await loadHabits();
-        showTopSnack('Success', 'Habit marked as completed!', type: SnackType.success);
+        if (!silent) {
+          showTopSnack('Success', 'Habit marked as completed!', type: SnackType.success);
+        }
       }
       
       return success;

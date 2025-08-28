@@ -572,8 +572,6 @@ class _AddHabitPageState extends State<AddHabitPage> {
 
     setState(() => _isSaving = true);
     try {
-      // brief UX feedback before saving
-      await Future.delayed(const Duration(seconds: 1));
       await _saveHabit();
     } finally {
       if (mounted) setState(() => _isSaving = false);

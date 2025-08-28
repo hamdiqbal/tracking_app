@@ -50,6 +50,34 @@ class _HabitsPageState extends State<HabitsPage> {
     });
   }
 
+  Future<void> _confirmDeleteAllActive() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete All Habits'),
+        content: const Text('This will delete all active habits. You can undo individual deletions from the history if supported. Continue?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Delete All'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await _habitController.deleteAllActiveHabits();
+    }
+  }
+
   bool _isHabitActiveForDate(Habit habit, DateTime date) {
     final String freq = (habit.frequency ?? '').trim();
     if (freq.isEmpty) return true; // default active if not specified
@@ -159,7 +187,15 @@ class _HabitsPageState extends State<HabitsPage> {
             ),
           ),
         ),
-  // (profile and settings icons removed)
+        // Delete all active habits button
+        Obx(() {
+          final hasAny = _habitController.activeHabits.isNotEmpty;
+          return IconButton(
+            tooltip: 'Delete all habits',
+            onPressed: hasAny ? _confirmDeleteAllActive : null,
+            icon: const Icon(Icons.delete_sweep, color: AppColors.textPrimary),
+          );
+        }),
       ],
     );
   }

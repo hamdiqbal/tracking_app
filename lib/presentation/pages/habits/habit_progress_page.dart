@@ -449,8 +449,7 @@ class _HabitProgressPageState extends State<HabitProgressPage> {
     });
     await _persistProgress();
     // Record daily completion for streaks/stats
-    await _habitController.toggleHabitCompletion(widget.habit.id, DateTime.now());
-    showTopSnack('Great!', 'Today\'s target reached', type: SnackType.success);
+    await _habitController.toggleHabitCompletion(widget.habit.id, DateTime.now(), silent: true);
   }
 
   String _unitForHabit(Habit habit) {

@@ -18,8 +18,10 @@ Color _accentForType(SnackType type) {
   }
 }
 
-void showTopSnack(String title, String message, {SnackType type = SnackType.info, Duration duration = const Duration(seconds: 2)}) {
+void showTopSnack(String title, String message, {SnackType type = SnackType.info, Duration duration = const Duration(seconds: 3)}) {
   final accent = _accentForType(type);
+  // Ensure the snackbar appears immediately by clearing any currently visible one
+  try { Get.closeAllSnackbars(); } catch (_) {}
   Get.snackbar(
     title,
     message,
