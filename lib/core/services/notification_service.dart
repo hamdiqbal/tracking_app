@@ -18,8 +18,8 @@ class NotificationService {
     // Initialize timezone database
     tzdata.initializeTimeZones();
 
-    // Android initialization settings
-    const AndroidInitializationSettings androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+    // Android initialization settings - use configured launcher icon
+    const AndroidInitializationSettings androidSettings = AndroidInitializationSettings('@mipmap/launcher_icon');
 
     // iOS initialization settings
     const DarwinInitializationSettings iosSettings = DarwinInitializationSettings(
@@ -100,7 +100,7 @@ class NotificationService {
             channelDescription: 'Notifications for habit reminders',
             importance: Importance.high,
             priority: Priority.high,
-            icon: '@mipmap/ic_launcher',
+            icon: '@mipmap/launcher_icon',
           ),
           iOS: DarwinNotificationDetails(
             presentAlert: true,
@@ -175,7 +175,7 @@ class NotificationService {
           channelDescription: 'Notifications for habit reminders',
           importance: Importance.high,
           priority: Priority.high,
-          icon: '@mipmap/ic_launcher',
+          icon: '@mipmap/launcher_icon',
         ),
         iOS: DarwinNotificationDetails(
           presentAlert: true,
