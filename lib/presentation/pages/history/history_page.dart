@@ -19,6 +19,39 @@ class HistoryPage extends StatelessWidget {
         elevation: 0,
         title: const Text('History', style: AppTextStyles.heading2),
         centerTitle: true,
+        actions: [
+          IconButton(
+            tooltip: 'Delete all history',
+            icon: const Icon(Icons.delete_forever, color: AppColors.textSecondary),
+            onPressed: () async {
+              final confirmed = await showDialog<bool>(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  title: const Text('Delete all history?'),
+                  content: const Text('This will permanently delete all history entries for the last 30 days. This action cannot be undone.'),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.of(ctx).pop(false),
+                      child: const Text('Cancel'),
+                    ),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                      ),
+                      onPressed: () => Navigator.of(ctx).pop(true),
+                      child: const Text('Delete'),
+                    ),
+                  ],
+                ),
+              );
+
+              if (confirmed == true) {
+                await _habitController.deleteAllHistory();
+              }
+            },
+          ),
+        ],
       ),
       body: Obx(() => RefreshIndicator(
             onRefresh: _habitController.refreshHistory,

@@ -196,6 +196,21 @@ class HabitController extends GetxController {
     await _loadHistoryAndPrune();
   }
 
+  /// Delete all history entries (UI-facing)
+  Future<bool> deleteAllHistory() async {
+    try {
+      final ok = await _firebaseService.deleteAllHistory();
+      if (ok) {
+        await _loadHistoryAndPrune();
+        showTopSnack('Success', 'All history deleted', type: SnackType.success);
+      }
+      return ok;
+    } catch (e) {
+      showTopSnack('Error', 'Failed to delete history: ${e.toString()}', type: SnackType.error);
+      return false;
+    }
+  }
+
   // Get habits for a specific day of the week
   List<Habit> getHabitsForDay(int dayIndex) {
     return habits.where((habit) {

@@ -390,6 +390,22 @@ class FirebaseService extends GetxService {
     }
   }
 
+  /// Delete all history entries for the current user
+  Future<bool> deleteAllHistory() async {
+    try {
+      final snapshot = await historyCollection.get();
+      if (snapshot.docs.isEmpty) return true;
+      final batch = _firestore.batch();
+      for (final doc in snapshot.docs) {
+        batch.delete(doc.reference);
+      }
+      await batch.commit();
+      return true;
+    } catch (e) {
+      throw Exception('Failed to delete all history: $e');
+    }
+  }
+
   // REAL-TIME LISTENERS
 
   /// Listen to habit changes
