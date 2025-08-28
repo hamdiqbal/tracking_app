@@ -143,12 +143,15 @@ class _HabitsPageState extends State<HabitsPage> {
   Widget _buildHeader() {
     return Row(
       children: [
-        const SizedBox(width: 24), // spacer to help center title visually
-        const Expanded(
-          child: Center(
-            child: Text(
-              'Habits',
-              style: AppTextStyles.heading1,
+        Expanded(
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.only(left: 12.0),
+              child: Text(
+                _greeting(),
+                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+              ),
             ),
           ),
         ),
@@ -174,6 +177,13 @@ class _HabitsPageState extends State<HabitsPage> {
         ),
       ],
     );
+  }
+
+  String _greeting() {
+  final hour = DateTime.now().hour;
+  if (hour < 12) return '☀️ Good morning,';
+  if (hour < 17) return '🌤️ Good afternoon,';
+  return '🌙 Good evening,';
   }
 
   Widget _buildHabitsList() {

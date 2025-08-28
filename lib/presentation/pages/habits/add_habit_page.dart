@@ -27,6 +27,7 @@ class _AddHabitPageState extends State<AddHabitPage> {
   int _target = 7;
   String _selectedCategory = 'Running';
   bool _readingInHours = true;
+  
   // Time range selection
   String _selectedTimeRange = 'Anytime';
   final List<String> _timeRanges = const ['Anytime', 'Morning', 'Afternoon', 'Evening'];
@@ -55,9 +56,7 @@ class _AddHabitPageState extends State<AddHabitPage> {
     _customCategoryController.dispose();
     super.dispose();
   }
-
   
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -73,7 +72,6 @@ class _AddHabitPageState extends State<AddHabitPage> {
           'Add New Habit',
           style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
         ),
-        // Removed top save action; using bottom rounded confirm button
       ),
       body: SafeArea(
         child: Form(
@@ -88,35 +86,47 @@ class _AddHabitPageState extends State<AddHabitPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Keep category full-width so chips can align with screen edges
                 _buildCategorySection(),
                 const SizedBox(height: 24),
-                _buildDescriptionSection(),
-                const SizedBox(height: 24),
-                _buildTrackingSection(),
-                const SizedBox(height: 24),
-                _buildTimeRangeSection(),
-                const SizedBox(height: 24),
-                _buildRemindersSection(),
-                const SizedBox(height: 24),
-                _buildHabitTypeToggle(),
-                const SizedBox(height: 24),
-                _buildTargetSection(),
-                const SizedBox(height: 32),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: _saveHabit,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(28),
-                      ),
-                    ),
-                    child: const Text(
-                      'Confirm Habit',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                // Constrain the remaining content width to avoid touching edges
+                Center(
+                  child: FractionallySizedBox(
+                    widthFactor: 0.94,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildDescriptionSection(),
+                        const SizedBox(height: 24),
+                        _buildTrackingSection(),
+                        const SizedBox(height: 24),
+                        _buildTimeRangeSection(),
+                        const SizedBox(height: 24),
+                        _buildRemindersSection(),
+                        const SizedBox(height: 24),
+                        _buildHabitTypeToggle(),
+                        const SizedBox(height: 24),
+                        _buildTargetSection(),
+                        const SizedBox(height: 32),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            onPressed: _saveHabit,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(28),
+                              ),
+                            ),
+                            child: const Text(
+                              'Confirm Habit',
+                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -132,13 +142,17 @@ class _AddHabitPageState extends State<AddHabitPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Category',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+        const Padding(
+          padding: EdgeInsets.only(left: 12.0),
+          child: Text(
+            'Category',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+          ),
         ),
         const SizedBox(height: 12),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
           child: Row(
             children: _categories.map((cat) {
               final selected = _selectedCategory == cat;
@@ -192,6 +206,7 @@ class _AddHabitPageState extends State<AddHabitPage> {
       ],
     );
   }
+
   // Time Range quick selector
   Widget _buildTimeRangeSection() {
     return Column(
@@ -235,6 +250,7 @@ class _AddHabitPageState extends State<AddHabitPage> {
       ],
     );
   }
+
   // Tracking section wraps frequency selection
   Widget _buildTrackingSection() {
     return Column(
@@ -280,6 +296,7 @@ class _AddHabitPageState extends State<AddHabitPage> {
       ],
     );
   }
+
   // Reminders section wraps time selector
   Widget _buildRemindersSection() {
     return Column(
@@ -461,9 +478,7 @@ class _AddHabitPageState extends State<AddHabitPage> {
 
   Widget _buildTargetSection() {
     if (!_shouldShowTarget()) return const SizedBox.shrink();
-
     final unit = _unitForCategory();
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -649,11 +664,9 @@ class _AddHabitPageState extends State<AddHabitPage> {
 
   void _saveHabit() async {
     if (!_formKey.currentState!.validate()) return;
-
     final String resolvedTitle = _selectedCategory == 'Custom'
         ? _customCategoryController.text.trim()
         : _selectedCategory;
-
     final habit = Habit(
       id: '',
       title: resolvedTitle,
@@ -670,9 +683,7 @@ class _AddHabitPageState extends State<AddHabitPage> {
       currentAmount: 0,
       isBuildHabit: _isBuildHabit,
     );
-
     await _habitController.createHabit(habit);
-
     // Schedule notification if reminder is enabled and time is set
     if (_isReminderEnabled && _selectedTime != null) {
       try {
