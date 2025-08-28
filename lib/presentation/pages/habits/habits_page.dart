@@ -54,16 +54,24 @@ class _HabitsPageState extends State<HabitsPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete All Habits'),
-        content: const Text('This will delete all active habits. You can undo individual deletions from the history if supported. Continue?'),
+        backgroundColor: AppColors.card,
+        title: const Text(
+          'Delete All Habits',
+          style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700),
+        ),
+        content: const Text(
+          'This will delete all active habits. You can undo individual deletions from the history if supported. Continue?',
+          style: TextStyle(color: AppColors.textSecondary),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
+            style: TextButton.styleFrom(foregroundColor: AppColors.primary),
             child: const Text('Cancel'),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
+              backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.of(ctx).pop(true),
@@ -193,7 +201,7 @@ class _HabitsPageState extends State<HabitsPage> {
           return IconButton(
             tooltip: 'Delete all habits',
             onPressed: hasAny ? _confirmDeleteAllActive : null,
-            icon: const Icon(Icons.delete_sweep, color: AppColors.textPrimary),
+            icon: const Icon(Icons.delete_sweep, color: AppColors.primary),
           );
         }),
       ],
