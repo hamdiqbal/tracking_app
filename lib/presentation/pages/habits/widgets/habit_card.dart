@@ -7,6 +7,7 @@ class HabitCard extends StatelessWidget {
   final Habit habit;
   final VoidCallback? onTap;
   final Function(bool) onToggle;
+  final VoidCallback? onMarkCompleted;
   final bool disabled;
 
   const HabitCard({
@@ -14,6 +15,7 @@ class HabitCard extends StatelessWidget {
     required this.habit,
     this.onTap,
     required this.onToggle,
+    this.onMarkCompleted,
     this.disabled = false,
   }) : super(key: key);
 
@@ -159,6 +161,31 @@ class HabitCard extends StatelessWidget {
             ),
           ),
         ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCompletionButton() {
+    if (disabled || onMarkCompleted == null) return const SizedBox.shrink();
+    
+    final Color categoryColor = _categoryColor(habit.category);
+    final Brightness brightness = ThemeData.estimateBrightnessForColor(categoryColor);
+    final Color onColor = brightness == Brightness.dark ? Colors.white : Colors.black;
+    
+    return GestureDetector(
+      onTap: onMarkCompleted,
+      child: Container(
+        width: 32,
+        height: 32,
+        decoration: BoxDecoration(
+          color: onColor.withOpacity(0.15),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Icon(
+          Icons.check_circle_outline,
+          size: 20,
+          color: onColor.withOpacity(0.8),
         ),
       ),
     );

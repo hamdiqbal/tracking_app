@@ -173,7 +173,7 @@ class _HabitsPageState extends State<HabitsPage> {
         return const Expanded(child: Center(child: CircularProgressIndicator()));
       }
 
-      if (_habitController.habits.isEmpty) {
+      if (_habitController.activeHabits.isEmpty) {
         return Expanded(
           child: Center(
             child: Column(
@@ -212,8 +212,8 @@ class _HabitsPageState extends State<HabitsPage> {
         );
       }
 
-      // Split habits into Build and Quit sections
-      final allHabits = _habitController.habits;
+      // Split active habits into Build and Quit sections
+      final allHabits = _habitController.activeHabits;
       final buildHabits = allHabits.where((h) => h.isBuildHabit).toList();
       final quitHabits = allHabits.where((h) => !h.isBuildHabit).toList();
 
@@ -279,6 +279,7 @@ class _HabitsPageState extends State<HabitsPage> {
                       disabled: isDisabled,
                       onTap: isDisabled ? null : () => _openHabitCalendar(habit),
                       onToggle: (value) => _toggleHabitCompletion(habit, value),
+                      onMarkCompleted: isDisabled ? null : () => _markHabitAsCompleted(habit),
                     ),
                   );
                   },
@@ -369,7 +370,7 @@ class _HabitsPageState extends State<HabitsPage> {
           final isSelected = date.year == _selectedDate.year && date.month == _selectedDate.month && date.day == _selectedDate.day;
 
           // Overall progress ring: average of ACTIVE (unfaded) habits' progress (0-100)
-          final habitsForDate = _habitController.habits.where((h) => _isHabitActiveForDate(h, date)).toList();
+          final habitsForDate = _habitController.activeHabits.where((h) => _isHabitActiveForDate(h, date)).toList();
           final count = habitsForDate.length;
           final totalProgress = habitsForDate.fold<int>(0, (sum, h) => sum + (h.progress.clamp(0, 100)));
           final progress = count == 0 ? 0.0 : (totalProgress / (count * 100)).clamp(0.0, 1.0);
@@ -534,5 +535,33 @@ class _HabitsPageState extends State<HabitsPage> {
   void _toggleHabitCompletion(Habit habit, bool value) {
     // Use the selected date for toggling completion
     _habitController.toggleHabitCompletion(habit.id, _selectedDate);
+  }
+
+  void _markHabitAsCompleted(Habit habit) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Mark Habit as Completed'),
+        content: Text('Are you sure you want to mark "${habit.title}" as completed? This will move it to your history.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Mark Completed'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await _habitController.markHabitAsCompleted(habit.id);
+    }
   }
 }

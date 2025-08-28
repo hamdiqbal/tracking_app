@@ -56,17 +56,27 @@ class HabitController extends GetxController {
     }).toList();
   }
 
-  // Get habits by category
+  // Get habits by category (excluding completed habits)
   Map<String, List<Habit>> get habitsByCategory {
     final Map<String, List<Habit>> result = {};
     
     for (final habit in habits) {
-      if (habit.isArchived) continue;
+      if (habit.isArchived || habit.isCompleted) continue;
       
       result.putIfAbsent(habit.category, () => []).add(habit);
     }
     
     return result;
+  }
+
+  // Get only active (non-completed) habits for the habits page
+  List<Habit> get activeHabits {
+    return habits.where((habit) => !habit.isArchived && !habit.isCompleted && habit.progress < 100).toList();
+  }
+
+  // Get completed habits for the history page (either manually completed or 100% progress)
+  List<Habit> get completedHabits {
+    return habits.where((habit) => !habit.isArchived && (habit.isCompleted || habit.progress >= 100)).toList();
   }
 
   // Load all habits
@@ -141,11 +151,75 @@ class HabitController extends GetxController {
       if (success) {
         await loadHabitProgress(habitId);
         await loadHabitStats(habitId);
+        
+        // Check if habit should be auto-completed after progress update
+        await _checkAndAutoCompleteHabit(habitId);
       }
       
       return success;
     } catch (e) {
       showTopSnack('Error', 'Failed to update habit completion: ${e.toString()}', type: SnackType.error);
+      return false;
+    }
+  }
+
+  // Check if habit has reached 100% progress and auto-complete it
+  Future<void> _checkAndAutoCompleteHabit(String habitId) async {
+    try {
+      final habit = habits.firstWhereOrNull((h) => h.id == habitId);
+      if (habit != null && habit.progress >= 100 && !habit.isCompleted) {
+        await markHabitAsCompleted(habitId);
+        showTopSnack('Congratulations!', '${habit.title} completed! Moved to history.', type: SnackType.success);
+      }
+    } catch (e) {
+      // Silent fail for auto-completion check
+    }
+  }
+
+  // Mark habit as fully completed (moves to history)
+  Future<bool> markHabitAsCompleted(String habitId) async {
+    try {
+      final habit = habits.firstWhereOrNull((h) => h.id == habitId);
+      if (habit == null) return false;
+
+      final completedHabit = habit.copyWith(
+        isCompleted: true,
+        updatedAt: DateTime.now(),
+      );
+
+      final success = await _firebaseService.updateHabit(completedHabit);
+      if (success) {
+        await loadHabits();
+        showTopSnack('Success', 'Habit marked as completed!', type: SnackType.success);
+      }
+      
+      return success;
+    } catch (e) {
+      showTopSnack('Error', 'Failed to mark habit as completed: ${e.toString()}', type: SnackType.error);
+      return false;
+    }
+  }
+
+  // Mark habit as active again (moves back to habits page)
+  Future<bool> markHabitAsActive(String habitId) async {
+    try {
+      final habit = habits.firstWhereOrNull((h) => h.id == habitId);
+      if (habit == null) return false;
+
+      final activeHabit = habit.copyWith(
+        isCompleted: false,
+        updatedAt: DateTime.now(),
+      );
+
+      final success = await _firebaseService.updateHabit(activeHabit);
+      if (success) {
+        await loadHabits();
+        showTopSnack('Success', 'Habit moved back to active habits!', type: SnackType.success);
+      }
+      
+      return success;
+    } catch (e) {
+      showTopSnack('Error', 'Failed to mark habit as active: ${e.toString()}', type: SnackType.error);
       return false;
     }
   }
