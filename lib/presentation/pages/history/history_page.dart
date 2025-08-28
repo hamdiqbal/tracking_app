@@ -23,15 +23,17 @@ class HistoryPage extends StatelessWidget {
       body: Obx(() => RefreshIndicator(
             onRefresh: _habitController.refreshHistory,
             color: AppColors.primary,
-            child: _buildBody(),
+            child: _buildBody(context),
           )),
     );
   }
 
-  Widget _buildBody() {
+  Widget _buildBody(BuildContext context) {
     final entries = _habitController.historyEntries;
     if (entries.isEmpty) {
+      final bottomPad = MediaQuery.of(context).viewPadding.bottom + 80.0;
       return ListView(
+        padding: EdgeInsets.only(bottom: bottomPad),
         children: const [
           SizedBox(height: 80),
           Center(
@@ -43,9 +45,9 @@ class HistoryPage extends StatelessWidget {
         ],
       );
     }
-
+    final bottomPad = MediaQuery.of(context).viewPadding.bottom + 80.0;
     return ListView.separated(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.fromLTRB(16, 16, 16, bottomPad),
       itemCount: entries.length,
       separatorBuilder: (_, __) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
