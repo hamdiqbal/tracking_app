@@ -31,6 +31,7 @@ class SettingsPage extends StatelessWidget {
       ),
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
+        physics: const ClampingScrollPhysics(),
         children: [
           _buildSectionHeader('Appearance'),
           _buildThemeSwitch(),

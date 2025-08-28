@@ -7,6 +7,7 @@ import 'core/routes/app_routes.dart';
 import 'firebase_options.dart';
 import 'logic/controllers/app_controller.dart';
 import 'core/services/notification_service.dart';
+import 'core/constants/no_glow_scroll_behavior.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -36,7 +37,7 @@ class MyApp extends StatelessWidget {
     return GetMaterialApp(
       title: 'Habitual',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData.light().copyWith(
+      theme: ThemeData.light(useMaterial3: false).copyWith(
         colorScheme: ColorScheme.light(
           primary: Colors.teal,
           secondary: Colors.tealAccent,
@@ -51,6 +52,8 @@ class MyApp extends StatelessWidget {
         appBarTheme: const AppBarTheme(
           backgroundColor: Colors.white,
           elevation: 0,
+          scrolledUnderElevation: 0,
+          surfaceTintColor: Colors.transparent,
           iconTheme: IconThemeData(color: Colors.black87),
           titleTextStyle: TextStyle(
             color: Colors.black87,
@@ -74,7 +77,7 @@ class MyApp extends StatelessWidget {
           labelSmall: TextStyle(fontSize: 10, fontWeight: FontWeight.w400, letterSpacing: 1.5),
         ),
       ),
-      darkTheme: ThemeData.dark().copyWith(
+      darkTheme: ThemeData.dark(useMaterial3: false).copyWith(
         colorScheme: const ColorScheme.dark(
           primary: Colors.teal,
           secondary: Colors.tealAccent,
@@ -89,6 +92,8 @@ class MyApp extends StatelessWidget {
         appBarTheme: const AppBarTheme(
           backgroundColor: Color(0xFF1A1D1A),
           elevation: 0,
+          scrolledUnderElevation: 0,
+          surfaceTintColor: Colors.transparent,
           iconTheme: IconThemeData(color: Colors.white),
           titleTextStyle: TextStyle(
             color: Colors.white,
@@ -108,6 +113,10 @@ class MyApp extends StatelessWidget {
       initialBinding: AppBindings(),
       initialRoute: AppRoutes.splash,
       getPages: AppRoutes.routes,
+      builder: (context, child) => ScrollConfiguration(
+        behavior: NoGlowScrollBehavior(),
+        child: child!,
+      ),
     );
   }
 }

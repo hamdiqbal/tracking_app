@@ -78,6 +78,7 @@ class _AddHabitPageState extends State<AddHabitPage> {
           key: _formKey,
           child: SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            physics: const ClampingScrollPhysics(),
             padding: EdgeInsets.only(
               top: 16,
               // Add bottom inset to avoid overflow when keyboard is visible
