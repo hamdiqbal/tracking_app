@@ -20,59 +20,7 @@ class HistoryPage extends StatelessWidget {
         elevation: 0,
         title: const Text('History', style: AppTextStyles.heading2),
         centerTitle: true,
-        actions: [
-          IconButton(
-            tooltip: 'Delete completed habits',
-            icon: const Icon(Icons.delete_forever, color: AppColors.textSecondary),
-            onPressed: () async {
-              final confirmed = await showDialog<bool>(
-                context: context,
-                builder: (ctx) => AlertDialog(
-                  backgroundColor: AppColors.surface,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  title: const Text(
-                    'Delete completed habits?',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  content: const Text(
-                    'This will move all completed habits to Waste and remove them from your list. This action cannot be undone.',
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 14,
-                    ),
-                  ),
-                  actions: [
-                    TextButton(
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppColors.textSecondary,
-                      ),
-                      onPressed: () => Navigator.of(ctx).pop(false),
-                      child: const Text('Cancel'),
-                    ),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        elevation: 0,
-                      ),
-                      onPressed: () => Navigator.of(ctx).pop(true),
-                      child: const Text('Delete'),
-                    ),
-                  ],
-                ),
-              );
-
-              if (confirmed == true) {
-                await _habitController.deleteAllCompletedHabits();
-              }
-            },
-          ),
-        ],
+        actions: const [],
       ),
       body: Obx(() => RefreshIndicator(
             onRefresh: _habitController.refreshHistory,
