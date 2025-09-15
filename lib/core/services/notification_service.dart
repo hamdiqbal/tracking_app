@@ -18,8 +18,8 @@ class NotificationService {
     // Initialize timezone database
     tzdata.initializeTimeZones();
 
-    // Android initialization settings
-    const AndroidInitializationSettings androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+    // Android initialization settings - use default Android icon
+    const AndroidInitializationSettings androidSettings = AndroidInitializationSettings('@android:drawable/ic_dialog_info');
 
     // iOS initialization settings
     const DarwinInitializationSettings iosSettings = DarwinInitializationSettings(
@@ -52,18 +52,23 @@ class NotificationService {
   }
 
   Future<bool> requestPermissions() async {
-    // Ensure plugin is initialized before requesting permissions
-    await initialize();
+    try {
+      // Ensure plugin is initialized before requesting permissions
+      await initialize();
 
-    // Request notification permission
-    final notificationStatus = await Permission.notification.request();
-    
-    // For Android 13+ (API 33+), also request POST_NOTIFICATIONS permission
-    if (await Permission.scheduleExactAlarm.isDenied) {
-      await Permission.scheduleExactAlarm.request();
+      // Request notification permission
+      final notificationStatus = await Permission.notification.request();
+      
+      // For Android 13+ (API 33+), also request POST_NOTIFICATIONS permission
+      if (await Permission.scheduleExactAlarm.isDenied) {
+        await Permission.scheduleExactAlarm.request();
+      }
+
+      return notificationStatus.isGranted;
+    } catch (e) {
+      print('Error requesting notification permissions: $e');
+      return false;
     }
-
-    return notificationStatus.isGranted;
   }
 
   Future<void> scheduleHabitReminder({
@@ -100,7 +105,6 @@ class NotificationService {
             channelDescription: 'Notifications for habit reminders',
             importance: Importance.high,
             priority: Priority.high,
-            icon: '@mipmap/ic_launcher',
           ),
           iOS: DarwinNotificationDetails(
             presentAlert: true,
@@ -175,7 +179,6 @@ class NotificationService {
           channelDescription: 'Notifications for habit reminders',
           importance: Importance.high,
           priority: Priority.high,
-          icon: '@mipmap/ic_launcher',
         ),
         iOS: DarwinNotificationDetails(
           presentAlert: true,
