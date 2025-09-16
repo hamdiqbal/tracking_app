@@ -33,9 +33,6 @@ class SettingsPage extends StatelessWidget {
         padding: EdgeInsets.fromLTRB(8, 16, 8, MediaQuery.of(context).viewPadding.bottom + 112),
         physics: const ClampingScrollPhysics(),
         children: [
-          _buildSectionHeader('Appearance'),
-          _buildThemeSwitch(),
-          const Divider(height: 32),
           _buildSectionHeader('General'),
           _buildListTile(
             icon: Icons.notifications_outlined,
@@ -105,44 +102,7 @@ class SettingsPage extends StatelessWidget {
     );
   }
 
-  Widget _buildThemeSwitch() {
-    return Obx(() => SwitchListTile(
-          title: const Text(
-            'Dark Mode',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          subtitle: Text(
-            _appController.isDarkMode.value ? 'On' : 'Off',
-            style: const TextStyle(
-              fontSize: 14,
-              color: AppColors.textSecondary,
-            ),
-          ),
-          value: _appController.isDarkMode.value,
-          onChanged: (value) => _appController.toggleTheme(),
-          activeColor: AppColors.primary,
-          secondary: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              _appController.isDarkMode.value
-                  ? Icons.dark_mode_outlined
-                  : Icons.light_mode_outlined,
-              color: AppColors.primary,
-            ),
-          ),
-        ));
-  }
-
-  Widget _buildListTile({
+Widget _buildListTile({
     required IconData icon,
     required String title,
     String? subtitle,

@@ -50,41 +50,6 @@ class _HabitsPageState extends State<HabitsPage> {
     });
   }
 
-  Future<void> _confirmDeleteAllActive() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.card,
-        title: const Text(
-          'Delete All Habits',
-          style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700),
-        ),
-        content: const Text(
-          'This will delete all active habits. You can undo individual deletions from the history if supported. Continue?',
-          style: TextStyle(color: AppColors.textSecondary),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            style: TextButton.styleFrom(foregroundColor: AppColors.primary),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-            ),
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Delete All'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed == true) {
-      await _habitController.deleteAllActiveHabits();
-    }
-  }
 
   bool _isHabitActiveForDate(Habit habit, DateTime date) {
     final String freq = (habit.frequency ?? '').trim();
@@ -181,38 +146,20 @@ class _HabitsPageState extends State<HabitsPage> {
   }
 
   Widget _buildHeader() {
-    return Row(
-      children: [
-        Expanded(
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Padding(
-              padding: const EdgeInsets.only(left: 12.0),
-              child: Text(
-                _greeting(),
-                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
-              ),
-            ),
-          ),
-        ),
-        // Delete all active habits button
-        Obx(() {
-          final hasAny = _habitController.activeHabits.isNotEmpty;
-          return IconButton(
-            tooltip: 'Delete all habits',
-            onPressed: hasAny ? _confirmDeleteAllActive : null,
-            icon: const Icon(Icons.delete_sweep, color: AppColors.primary),
-          );
-        }),
-      ],
+    return Padding(
+      padding: const EdgeInsets.only(left: 20.0, right: 20.0, top: 8.0, bottom: 8.0),
+      child: Text(
+        _greeting(),
+        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+      ),
     );
   }
 
   String _greeting() {
-  final hour = DateTime.now().hour;
-  if (hour < 12) return '☀️ Good morning';
-  if (hour < 17) return '🌤️ Good afternoon,';
-  return '🌙 Good evening,';
+    final hour = DateTime.now().hour;
+    if (hour < 12) return '☀️ Good morning';
+    if (hour < 17) return '🌤️ Good afternoon';
+    return '🌙 Good Evening';
   }
 
   Widget _buildHabitsList() {
@@ -289,7 +236,9 @@ class _HabitsPageState extends State<HabitsPage> {
                     final bool isActive = _isHabitActiveForDate(habit, _selectedDate);
                     final bool isDisabled = !isActive;
                     return Dismissible(
-                    key: Key('${title.toLowerCase().replaceAll(' ', '_')}_${habit.id}'),
+                    key: ValueKey(habit.id.isNotEmpty
+              ? 'habit_${habit.id}'
+              : 'habit_${habit.title}_${habit.createdAt.millisecondsSinceEpoch}'),
                     // Allow swipe-to-delete even when habit is faded/disabled
                     direction: DismissDirection.horizontal,
                     background: Container(
@@ -323,12 +272,12 @@ class _HabitsPageState extends State<HabitsPage> {
                         ],
                       ),
                     ),
-                    onDismissed: (direction) async {
+                    confirmDismiss: (direction) async {
                       final removed = habit;
-                      // capture the messenger now to avoid using a possibly deactivated
-                      // BuildContext after awaiting async operations
                       final messenger = ScaffoldMessenger.of(ctx);
-                      final success = await _habitController.deleteHabit(habit.id);
+                      // Use deleteOrRemoveHabit: handles both persisted (soft-delete)
+                      // and local-only habits (remove from list).
+                      final success = await _habitController.deleteOrRemoveHabit(habit);
                       messenger.clearSnackBars();
                       if (success) {
                         messenger.showSnackBar(
@@ -337,16 +286,17 @@ class _HabitsPageState extends State<HabitsPage> {
                             action: SnackBarAction(
                               label: 'UNDO',
                               onPressed: () async {
-                                await _habitController.restoreHabit(removed);
+                                await _habitController.restoreLocalHabit(removed);
                               },
                             ),
                           ),
                         );
+                        return true;
                       } else {
-                        await _habitController.restoreHabit(removed);
                         messenger.showSnackBar(
                           const SnackBar(content: Text('Failed to delete habit')),
                         );
+                        return false;
                       }
                     },
                     child: HabitCard(

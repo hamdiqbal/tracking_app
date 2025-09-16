@@ -58,6 +58,10 @@ class HabitController extends GetxController {
     try {
       for (final h in toDelete) {
         try {
+          if (h.id.isEmpty) {
+            // Local-only habit, remove locally
+            continue;
+          }
           final ok = await _firebaseService.moveHabitToWaste(h.id);
           if (ok) {
             success++;
@@ -163,6 +167,7 @@ class HabitController extends GetxController {
     try {
       for (final h in toDelete) {
         try {
+          if (h.id.isEmpty) continue;
           final ok = await _firebaseService.moveHabitToWaste(h.id);
           if (ok) {
             success++;
@@ -231,8 +236,8 @@ class HabitController extends GetxController {
     }
 
     try {
-      // Soft-delete in backend
-      final ok = await _firebaseService.moveHabitToWaste(id);
+  // Hard-delete in backend (permanent)
+  final ok = await _firebaseService.deleteHabit(id);
       if (ok) {
         // Refresh history silently in background (no UI blocking)
         unawaited(_loadHistoryAndPrune());
@@ -251,6 +256,138 @@ class HabitController extends GetxController {
       showTopSnack('Error', 'Failed to delete habit: ${e.toString()}', type: SnackType.error);
       return false;
     }
+  }
+
+  /// Soft-delete a habit by moving it to waste and removing it from the local list
+  /// only after the backend operation succeeds. Returns true on success.
+  Future<bool> softDeleteHabit(String id) async {
+    if (id.isEmpty) {
+      showTopSnack('Error', 'Invalid habit id', type: SnackType.error);
+      return false;
+    }
+    try {
+      final ok = await _firebaseService.moveHabitToWaste(id);
+      if (ok) {
+        final removedIndex = habits.indexWhere((h) => h.id == id);
+        if (removedIndex != -1) {
+          habits.removeAt(removedIndex);
+        }
+        // Refresh history in background
+        unawaited(_loadHistoryAndPrune());
+        return true;
+      }
+      return false;
+    } catch (e) {
+      showTopSnack('Error', 'Failed to delete habit: ${e.toString()}', type: SnackType.error);
+      return false;
+    }
+  }
+
+  /// Remove locally if habit has no backend id, otherwise perform soft delete.
+  /// Returns true on success. This helps handle cases where a habit hasn't been
+  /// persisted yet and therefore has an empty id.
+  Future<bool> deleteOrRemoveHabit(Habit habit) async {
+    print('🔍 deleteOrRemoveHabit called for habit id=${habit.id} title=${habit.title}');
+    
+    // For non-persisted habits, just remove from local list
+    if (habit.id.isEmpty) {
+      print('🔄 Habit has no ID, attempting local removal');
+      
+      // Try to find the habit by reference or by matching properties
+      final idx = habits.indexWhere((h) => 
+        identical(h, habit) || 
+        (h.title == habit.title && 
+         h.createdAt?.isAtSameMomentAs(habit.createdAt ?? DateTime.now()) == true &&
+         h.category == habit.category));
+      
+      if (idx == -1) {
+        print('🔍 Could not find exact match, trying heuristic match');
+        // Try a more lenient match if exact match fails
+        final heuristic = habits.indexWhere((h) => 
+          h.title == habit.title && 
+          (h.createdAt?.isAtSameMomentAs(habit.createdAt ?? DateTime.now()) == true));
+        
+        if (heuristic != -1) {
+          print('✅ Found heuristic match at index $heuristic, removing');
+          habits.removeAt(heuristic);
+          update(); // Force UI update
+          return true;
+        }
+        
+        print('❌ Could not find habit to remove locally');
+        showTopSnack('Error', 'Could not find habit to remove', type: SnackType.error);
+        return false;
+      }
+      
+      print('✅ Found exact match at index $idx, removing');
+      habits.removeAt(idx);
+      update(); // Force UI update
+      return true;
+    }
+
+    // For persisted habits, perform a hard delete to remove from Firestore
+    try {
+      print('🗑️ Attempting hard delete for id=${habit.id}');
+      
+      // First remove from local list to provide immediate feedback
+      final localIndex = habits.indexWhere((h) => h.id == habit.id);
+      if (localIndex != -1) {
+        habits.removeAt(localIndex);
+        update(); // Update UI immediately
+      }
+      
+      // Then perform the actual deletion
+      final hardOk = await _firebaseService.deleteHabit(habit.id);
+      
+      if (hardOk) {
+        print('✅ Successfully deleted habit ${habit.id} from Firestore');
+        // Refresh history to update any related data
+        unawaited(_loadHistoryAndPrune());
+        return true;
+      }
+      
+      // If hard delete fails, try moving to waste as fallback
+      print('⚠️ Hard delete failed for id=${habit.id}, attempting move to waste');
+      final wasteOk = await _firebaseService.moveHabitToWaste(habit.id);
+      
+      if (wasteOk) {
+        print('✅ Successfully moved habit ${habit.id} to waste');
+        // Refresh history to update any related data
+        unawaited(_loadHistoryAndPrune());
+        return true;
+      }
+      
+      // If both deletion methods fail, show error and re-add to list if needed
+      if (localIndex != -1) {
+        habits.insert(localIndex, habit);
+        update(); // Update UI to show the habit again
+      }
+      
+      print('❌ All deletion attempts failed for habit ${habit.id}');
+      showTopSnack('Error', 'Failed to remove habit permanently', type: SnackType.error);
+      return false;
+      
+    } catch (e, stackTrace) {
+      // Log detailed error
+      print('❌ Error in deleteOrRemoveHabit for id=${habit.id}:');
+      print('Error: $e');
+      print('Stack trace: $stackTrace');
+      
+      // Show user-friendly error
+      showTopSnack('Error', 'Failed to delete habit. Please try again.', type: SnackType.error);
+      return false;
+    }
+  }
+
+  /// Restore a locally-removed habit (not yet persisted) or call the
+  /// existing restore API for persisted habits.
+  Future<bool> restoreLocalHabit(Habit habit) async {
+    if (habit.id.isEmpty) {
+      // Re-insert at the start for visibility
+      habits.insert(0, habit);
+      return true;
+    }
+    return await restoreHabit(habit);
   }
 
   // Restore a habit by its original ID (used for UNDO)

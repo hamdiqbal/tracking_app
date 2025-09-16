@@ -109,7 +109,6 @@ class MyApp extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
         ),
       ),
-      themeMode: appController.isDarkMode.value ? ThemeMode.dark : ThemeMode.light,
       initialBinding: AppBindings(),
       initialRoute: AppRoutes.splash,
       getPages: AppRoutes.routes,

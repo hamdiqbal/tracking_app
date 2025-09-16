@@ -59,9 +59,12 @@ class FirebaseService extends GetxService {
           .orderBy('createdAt', descending: true)
           .get();
       
-      return snapshot.docs
-          .map((doc) => Habit.fromJson(doc.data() as Map<String, dynamic>))
-          .toList();
+      return snapshot.docs.map((doc) {
+        final data = Map<String, dynamic>.from(doc.data() as Map<String, dynamic>);
+        // Ensure the model has the document id
+        data['id'] = data['id'] ?? doc.id;
+        return Habit.fromJson(data);
+      }).toList();
     } catch (e) {
       throw Exception('Failed to get habits: $e');
     }
@@ -79,31 +82,82 @@ class FirebaseService extends GetxService {
 
   /// Delete a habit and all related progress (hard delete)
   Future<bool> deleteHabit(String habitId) async {
+    if (habitId.isEmpty) {
+      print('❌ deleteHabit called with empty id');
+      return false;
+    }
+    
+    print('🗑️ Attempting to delete habit with ID: $habitId');
+    
     try {
+      // First verify the document exists
+      final doc = await habitsCollection.doc(habitId).get();
+      if (!doc.exists) {
+        print('❌ Habit with ID $habitId does not exist');
+        return false;
+      }
+      
       // Begin batch
       final batch = _firestore.batch();
-
-      // Delete habit document
       final habitDoc = habitsCollection.doc(habitId);
+      
+      // Delete the habit document
       batch.delete(habitDoc);
-
-      // Delete all progress documents for this habit
-      final progressSnap = await progressCollection
-          .where('habitId', isEqualTo: habitId)
-          .get();
-      for (final doc in progressSnap.docs) {
-        batch.delete(doc.reference);
+      print('✅ Added habit document to batch delete');
+      
+      try {
+        // Delete all progress documents for this habit
+        final progressQuery = progressCollection.where('habitId', isEqualTo: habitId);
+        final progressSnap = await progressQuery.get();
+        
+        if (progressSnap.docs.isNotEmpty) {
+          print('🗑️ Found ${progressSnap.docs.length} progress records to delete');
+          for (final doc in progressSnap.docs) {
+            batch.delete(doc.reference);
+          }
+        } else {
+          print('ℹ️ No progress records found for habit $habitId');
+        }
+        
+        // Commit the batch
+        print('🔄 Committing batch delete...');
+        await batch.commit();
+        print('✅ Successfully deleted habit $habitId and its progress');
+        return true;
+        
+      } catch (e) {
+        print('❌ Error in batch operation: $e');
+        // If batch fails, try individual deletes as fallback
+        try {
+          // Delete progress records first
+          final progressQuery = progressCollection.where('habitId', isEqualTo: habitId);
+          final progressSnap = await progressQuery.get();
+          
+          for (final doc in progressSnap.docs) {
+            await doc.reference.delete();
+          }
+          
+          // Then delete the habit
+          await habitDoc.delete();
+          print('✅ Successfully deleted habit $habitId (fallback method)');
+          return true;
+        } catch (fallbackError) {
+          print('❌ Fallback deletion failed: $fallbackError');
+          return false;
+        }
       }
-
-      await batch.commit();
-      return true;
     } catch (e) {
-      throw Exception('Failed to delete habit: $e');
-    }
+      print('❌ Error in deleteHabit for id=$habitId: $e');
+      return false;
+    }  
   }
 
   /// Move a habit and its progress to waste (soft-delete)
   Future<bool> moveHabitToWaste(String habitId) async {
+    if (habitId.isEmpty) {
+      print('moveHabitToWaste called with empty id');
+      return false;
+    }
     try {
       final habit = await getHabitById(habitId);
       if (habit != null) {
@@ -125,10 +179,12 @@ class FirebaseService extends GetxService {
         batch.delete(doc.reference);
       }
 
+      print('Moving habit $habitId to waste with ${progressSnap.docs.length} progress docs');
       await batch.commit();
       return true;
     } catch (e) {
-      throw Exception('Failed to move habit to waste: $e');
+      print('moveHabitToWaste error for id=$habitId: $e');
+      return false;
     }
   }
 
@@ -137,7 +193,9 @@ class FirebaseService extends GetxService {
     try {
       final doc = await habitsCollection.doc(habitId).get();
       if (doc.exists) {
-        return Habit.fromJson(doc.data() as Map<String, dynamic>);
+  final data = Map<String, dynamic>.from(doc.data() as Map<String, dynamic>);
+  data['id'] = data['id'] ?? doc.id;
+  return Habit.fromJson(data);
       }
       return null;
     } catch (e) {
@@ -414,9 +472,11 @@ class FirebaseService extends GetxService {
         .where('isArchived', isEqualTo: false)
         .orderBy('createdAt', descending: true)
         .snapshots()
-        .map((snapshot) => snapshot.docs
-            .map((doc) => Habit.fromJson(doc.data() as Map<String, dynamic>))
-            .toList());
+        .map((snapshot) => snapshot.docs.map((doc) {
+              final data = Map<String, dynamic>.from(doc.data() as Map<String, dynamic>);
+              data['id'] = data['id'] ?? doc.id;
+              return Habit.fromJson(data);
+            }).toList());
   }
 
   /// Listen to progress changes for a specific habit
